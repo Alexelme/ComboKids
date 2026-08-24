@@ -314,7 +314,7 @@
 .catalog-sidebar .section-heading .display-title { max-width: 380px; font-size: clamp(54px, 5vw, 84px); line-height: .92; white-space: pre-line; }
 html[lang='en'] .catalog-sidebar .section-heading-line .eyebrow { font-size: clamp(12px, 1.15vw, 15px); letter-spacing: .08em; }
 html[lang='en'] .catalog-sidebar .section-heading .display-title { font-size: clamp(48px, 4.2vw, 72px); line-height: .94; }
-html[lang='zh-CN'] .catalog-sidebar .section-heading .display-title { font-size: clamp(48px, 4.5vw, 76px); line-height: .95; }
+html[lang='zh-CN'] .catalog-sidebar .section-heading .display-title { max-width: none; font-size: clamp(42px, 3.9vw, 64px); line-height: .98; white-space: pre; overflow-wrap: normal; }
 .catalog-sidebar .section-body { max-width: 330px; margin-top: 26px; }
 .catalog-filters { display: grid; gap: 2px; min-height: 0; margin-top: 30px; align-content: start; }
 .catalog-filters button { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: center; box-sizing: border-box; width: 100%; min-width: 0; height: 46px; min-height: 46px; padding: 0 14px 0 16px; border: 1px solid transparent; border-radius: 0; color: var(--muted); background: transparent; cursor: pointer; font-size: 13px; font-weight: 700; letter-spacing: .08em; line-height: 1; text-align: left; text-transform: uppercase; transition: color .3s, border-color .3s, background-color .3s, transform .3s; }
