@@ -1,0 +1,11 @@
+# Local Netlify folder
+.netlify
+
+# Local diagnostics and scratch captures
+.scratch-image-check/
+gcm-diagnose.log
+
+# Replaced web-served raster originals; runtime assets use WebP
+app/public/media/catalog/**/*.png
+app/public/media/catalog/**/*.jpg
+app/public/media/catalog/**/*.jpeg

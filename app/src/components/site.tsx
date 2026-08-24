@@ -23,7 +23,6 @@ export function Header({ locale }: { locale: Locale }) {
     ['about', c.nav.about],
     ['facility', c.nav.facility],
     ['products', c.nav.products],
-    ['news', c.nav.news],
     ['faq', c.nav.faq],
   ] as const
 
@@ -115,19 +114,37 @@ export function RevealImage({ src, alt, className = '', parallax = false }: { sr
     const img = wrap.current.querySelector('img')
     if (img) gsap.to(img, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: wrap.current, start: 'top bottom', end: 'bottom top', scrub: 0.8 } })
   }, { scope: wrap })
-  return <div ref={wrap} className={`image-frame reveal-image ${className}`}><img src={src} alt={alt} loading="lazy" /></div>
+  return <div ref={wrap} className={`image-frame reveal-image ${className}`}><img src={src} alt={alt} loading="lazy" decoding="async" /></div>
 }
 
 export function ProductCard({ product, locale }: { product: Product; locale: Locale }) {
   const c = localCopy(locale)
   return <Link className="product-card motion-card" to={routeFor(locale, `/products/${product.slug}`)}>
-    <div className="product-card-image"><img src={product.image} alt={getLocalized(product.name, locale)} loading="lazy" /><span className="product-card-index">{product.model}</span><span className="product-card-arrow"><ArrowUpRight size={19} /></span></div>
+    <div className="product-card-image"><img src={product.image} alt={getLocalized(product.name, locale)} loading="lazy" decoding="async" /><span className="product-card-index">{product.model}</span><span className="product-card-arrow"><ArrowUpRight size={19} /></span></div>
     <div className="product-card-meta"><div><span className="product-category">{product.category === 'Accessories' ? c.ui.catalogReference : product.category}</span><h3>{getLocalized(product.name, locale)}</h3></div><span className="product-card-link">{c.ui.viewDetails}</span></div>
   </Link>
 }
 
 export function PageIntro({ locale, eyebrow, title, body, image = media.catalogHero }: { locale: Locale; eyebrow: string; title: string; body: string; image?: string }) {
-  return <section className="page-intro" style={{ backgroundImage: `linear-gradient(90deg, rgba(29,37,33,.76) 0%, rgba(29,37,33,.22) 58%, rgba(29,37,33,.1) 100%), url(${image})` }}><div className="container page-intro-inner"><span className="eyebrow is-light">{eyebrow}</span><h1 className="page-title motion-title">{title}</h1><p className="page-intro-copy">{body}</p><span className="page-scroll">{locale === 'en' ? 'SCROLL / DISCOVER' : '向下 / 探索'} <ArrowDown size={17} /></span></div></section>
+  const isAbout = image === media.about
+  const isFacility = image === media.facilityHero
+  const isProducts = image === media.catalogHero
+  const isFaq = image === media.faqHero
+  const introClass = `page-intro ${isAbout ? 'page-intro-about' : ''} ${isFacility ? 'page-intro-facility' : ''} ${isProducts ? 'page-intro-products' : ''} ${isFaq ? 'page-intro-faq' : ''}`
+  const imageStyle = { backgroundImage: `linear-gradient(90deg, rgba(29,37,33,.76) 0%, rgba(29,37,33,.22) 58%, rgba(29,37,33,.1) 100%), url(${image})` }
+  const titleLines: [string, string] = isAbout
+    ? (locale === 'en' ? ['Manufacturer with', 'a human rhythm'] : ['以人为本的原则', '严谨可靠的制造'])
+    : isFacility
+      ? (locale === 'en' ? ['From material to', 'movement'] : ['从原材料开始', '把每一步做好'])
+      : isProducts
+        ? (locale === 'en' ? ['Thoughtful products', 'for growing lives'] : ['为宝宝成长设计', '守护成长中的每一天'])
+        : isFaq
+          ? (locale === 'en' ? ['Start with the', 'questions that matter'] : ['常见问题', '解答与说明'])
+          : [title, '']
+  return <section className={introClass} style={isProducts ? undefined : imageStyle}>
+    {isProducts && <><div className="page-intro-products-backdrop" style={imageStyle} aria-hidden="true" /><div className="page-intro-products-media" style={imageStyle} aria-hidden="true" /></>}
+    <div className="container page-intro-inner"><span className="eyebrow is-light">{eyebrow}</span><h1 className="page-title motion-title">{titleLines.map((line, index) => <span className="page-title-line" key={`${line}-${index}`}>{line}</span>)}</h1><p className="page-intro-copy">{body}</p><span className="page-scroll">{locale === 'en' ? 'SCROLL / DISCOVER' : '向下 / 了解更多'} <ArrowDown size={17} /></span></div>
+  </section>
 }
 
 export function OpeningHero({ locale }: { locale: Locale }) {
@@ -150,17 +167,17 @@ export function OpeningHero({ locale }: { locale: Locale }) {
     }
   }, { scope: root, dependencies: [locale] })
   return <section ref={root} className="hero-section">
-    <div className="hero-media"><img src={media.hero} alt={locale === 'en' ? 'Warm editorial baby-care product scene' : '温暖的婴童照护产品氛围图'} /></div>
+    <div className="hero-media"><img src={media.hero} alt={locale === 'en' ? 'Warm editorial baby-care product scene' : '温暖的婴童产品生活场景'} fetchPriority="high" decoding="async" /></div>
     <div className="hero-overlay" />
     <div className="container hero-inner">
-      <div className="hero-copy"><span className="hero-kicker eyebrow is-light">{c.home.eyebrow}</span><h1 className={`hero-title hero-title-${locale}`}><span className="hero-line"><span className="hero-line-inner">{locale === 'en' ? 'Designed For' : '陪伴成长的'}</span></span><span className="hero-line hero-line-accent"><span className="hero-line-inner">{locale === 'en' ? 'The First Miles' : '每一段路。'}</span></span></h1><p className="hero-intro">{c.home.intro}</p><div className="hero-actions"><ButtonLink to={routeFor(locale, '/products')} variant="light">{c.ui.explore}</ButtonLink></div></div>
+      <div className="hero-copy"><span className="hero-kicker eyebrow is-light">{c.home.eyebrow}</span><h1 className={`hero-title hero-title-${locale}`}><span className="hero-line"><span className="hero-line-inner">{locale === 'en' ? 'Designed for' : '陪伴成长的'}</span></span><span className="hero-line hero-line-accent"><span className="hero-line-inner">{locale === 'en' ? 'life’s first journeys' : '每一段路'}</span></span></h1><p className="hero-intro">{c.home.intro}</p><div className="hero-actions"><ButtonLink to={routeFor(locale, '/products')} variant="light">{c.ui.explore}</ButtonLink></div></div>
       <div className="hero-bottom"><span>COMBO / ZHONGSHAN / CHINA</span><span className="hero-scroll"><ArrowDown size={16} /> {c.home.scroll}</span></div>
     </div>
   </section>
 }
 
 export function StatStrip({ locale }: { locale: Locale }) {
-  const stats: [string, string, ReactNode][] = locale === 'en' ? [['10,000', 'sqm of land', <Ruler key="land" size={25} strokeWidth={1.6} />], ['01', 'connected workflow', <Workflow key="workflow" size={25} strokeWidth={1.6} />], ['04', 'core product families', <Box key="families" size={25} strokeWidth={1.6} />]] : [['10,000', '平方米场地', <Ruler key="land" size={25} strokeWidth={1.6} />], ['01', '条连贯流程', <Workflow key="workflow" size={25} strokeWidth={1.6} />], ['04', '个核心产品家族', <Box key="families" size={25} strokeWidth={1.6} />]]
+  const stats: [string, string, ReactNode][] = locale === 'en' ? [['10,000', 'sqm of production space', <Ruler key="land" size={25} strokeWidth={1.6} />], ['01', 'connected process', <Workflow key="workflow" size={25} strokeWidth={1.6} />], ['04', 'core product families', <Box key="families" size={25} strokeWidth={1.6} />]] : [['10,000', '平方米生产空间', <Ruler key="land" size={25} strokeWidth={1.6} />], ['01', '条完整流程', <Workflow key="workflow" size={25} strokeWidth={1.6} />], ['04', '个核心产品系列', <Box key="families" size={25} strokeWidth={1.6} />]]
   return <div className="stat-strip">{stats.map(([value, label, icon]) => <div className="stat-item motion-card" key={value}><span className="stat-icon" aria-hidden="true">{icon}</span><strong>{value}</strong><span className="stat-label">{label}</span></div>)}</div>
 }
 

@@ -93,7 +93,7 @@ export default function AccordionGallery({ items, defaultIndex = 0, accentColor 
     {items.map((item, index) => {
       const isActive = index === active
       return <a key={item.label} ref={(element) => { panelRefs.current[index] = element }} className={`ag-panel${isActive ? ' ag-panel--active' : ''}`} href={item.href} onClick={(event) => { if (!isActive) { event.preventDefault(); setActive(index) } }} onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)} onKeyDown={(event) => handleKeyDown(index, event)} role="listitem" tabIndex={0} aria-current={isActive ? 'true' : undefined} aria-label={item.label}>
-        <span className="ag-panel__frame"><span className="ag-panel__media" ref={(element) => { mediaRefs.current[index] = element }}><img src={item.image} alt={item.alt ?? item.label} draggable="false" loading="lazy" /></span><span className="ag-panel__overlay" aria-hidden="true" /></span>
+        <span className="ag-panel__frame"><span className="ag-panel__media" ref={(element) => { mediaRefs.current[index] = element }}><img src={item.image} alt={item.alt ?? item.label} draggable="false" loading="lazy" decoding="async" /></span><span className="ag-panel__overlay" aria-hidden="true" /></span>
         {showLabels && <span className="ag-panel__label" aria-hidden="true"><span className="ag-panel__bar" ref={(element) => { barRefs.current[index] = element }} /><span className="ag-panel__text" ref={(element) => { textRefs.current[index] = element }}>{item.label}</span></span>}
       </a>
     })}
