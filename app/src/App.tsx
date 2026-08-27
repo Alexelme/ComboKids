@@ -18,11 +18,63 @@ function validLocale(value: string | undefined): Locale {
 function LocalizedLayout() {
   const { lang } = useParams()
   const locale = validLocale(lang)
+  const location = useLocation()
   useEffect(() => {
     void i18n.changeLanguage(locale)
     localStorage.setItem('combokids-locale', locale)
     document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en'
   }, [locale])
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }).connection
+    if (connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g') return
+
+    const heroImages = [media.hero, media.about, media.facilityHero, media.catalogHero, media.faqHero]
+    const currentHero = location.pathname.includes('/about')
+      ? media.about
+      : location.pathname.includes('/facility')
+        ? media.facilityHero
+        : location.pathname.includes('/products')
+          ? media.catalogHero
+          : location.pathname.includes('/faq')
+            ? media.faqHero
+            : media.hero
+    const queue = heroImages.filter((src) => src !== currentHero)
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: IdleRequestCallback, options?: IdleRequestOptions) => number
+      cancelIdleCallback?: (handle: number) => void
+    }
+    let next = 0
+    let cancelled = false
+    let handle = 0
+    let handleType: 'idle' | 'timeout' = 'idle'
+
+    const loadNext = () => {
+      if (cancelled || next >= queue.length) return
+      const image = new Image()
+      image.decoding = 'async'
+      image.fetchPriority = 'low'
+      image.src = queue[next]
+      next += 1
+      scheduleNext()
+    }
+    const scheduleNext = () => {
+      if (cancelled || next >= queue.length) return
+      if (idleWindow.requestIdleCallback) {
+        handleType = 'idle'
+        handle = idleWindow.requestIdleCallback(loadNext, { timeout: 2200 })
+      } else {
+        handleType = 'timeout'
+        handle = window.setTimeout(loadNext, 1200)
+      }
+    }
+
+    scheduleNext()
+    return () => {
+      cancelled = true
+      if (handleType === 'idle') idleWindow.cancelIdleCallback?.(handle)
+      else window.clearTimeout(handle)
+    }
+  }, [location.pathname])
   return <><Header locale={locale} /><main id="main-content"><Outlet /></main><Footer locale={locale} /></>
 }
 
