@@ -149,6 +149,7 @@ export function PageIntro({ locale, eyebrow, title, body, image = media.catalogH
 
 export function OpeningHero({ locale }: { locale: Locale }) {
   const root = useRef<HTMLElement>(null)
+  const [heroImageLoaded, setHeroImageLoaded] = useState(false)
   const c = localCopy(locale)
   useGSAP(() => {
     if (!root.current) return
@@ -166,8 +167,8 @@ export function OpeningHero({ locale }: { locale: Locale }) {
         .fromTo('.hero-actions, .hero-scroll', { opacity: 0 }, { opacity: 1, duration: 0.5 }, '-=.2')
     }
   }, { scope: root, dependencies: [locale] })
-  return <section ref={root} className="hero-section">
-    <div className="hero-media"><img src={media.hero} alt={locale === 'en' ? 'Warm editorial baby-care product scene' : '温暖的婴童产品生活场景'} fetchPriority="high" decoding="async" /></div>
+  return <section ref={root} className={`hero-section ${heroImageLoaded ? 'is-image-ready' : ''}`}>
+    <div className={`hero-media ${heroImageLoaded ? 'is-loaded' : ''}`}><img src={media.hero} alt={locale === 'en' ? 'Warm editorial baby-care product scene' : '温暖的婴童产品生活场景'} fetchPriority="high" decoding="async" onLoad={() => setHeroImageLoaded(true)} /></div>
     <div className="hero-overlay" />
     <div className="container hero-inner">
       <div className="hero-copy"><span className="hero-kicker eyebrow is-light">{c.home.eyebrow}</span><h1 className={`hero-title hero-title-${locale}`}><span className="hero-line"><span className="hero-line-inner">{locale === 'en' ? 'Designed for' : '陪伴成长的'}</span></span><span className="hero-line hero-line-accent"><span className="hero-line-inner">{locale === 'en' ? 'life’s first journeys' : '每一段路'}</span></span></h1><p className="hero-intro">{c.home.intro}</p><div className="hero-actions"><ButtonLink to={routeFor(locale, '/products')} variant="light">{c.ui.explore}</ButtonLink></div></div>
